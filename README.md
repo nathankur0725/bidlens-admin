@@ -1,36 +1,135 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BidLens Admin Portal
 
-## Getting Started
+A comprehensive admin portal for managing government contracting opportunities, organizations, and documents.
 
-First, run the development server:
+## 🚀 Quick Start
 
+### 1. Install Dependencies
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Set up Supabase
+1. Create a new project at [supabase.com](https://supabase.com)
+2. Copy `.env.local.example` to `.env.local` and fill in your Supabase credentials
+3. Run the `schema.sql` file in your Supabase SQL editor to create the database tables
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 3. Start Development Server
+```bash
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Visit [http://localhost:3000](http://localhost:3000) to access the admin portal.
 
-## Learn More
+## 📋 Features
 
-To learn more about Next.js, take a look at the following resources:
+### Core Management
+- **Opportunities**: Full CRUD for RFPs, grants, and contracts with advanced filtering
+- **Organizations**: Manage government agencies, contractors, and other entities  
+- **Documents**: File management with upload capabilities and opportunity linking
+- **Bulk Operations**: Import/export data via CSV, bulk delete operations
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Admin Features
+- **Authentication**: Password-protected admin access with Supabase Auth
+- **Search & Filter**: Advanced search across all data types
+- **Data Validation**: Form validation and error handling
+- **Responsive Design**: Works on desktop and mobile devices
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 🗄️ Database Schema
 
-## Deploy on Vercel
+The system uses three main tables:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Opportunities
+Complete opportunity management with 40+ fields including:
+- Basic info (title, description, type, status)
+- Organization details (agency, funder, contractor info)
+- Financial data (amount ranges, funding purpose)
+- Location data (states, regions, delivery areas)
+- Contact information and addresses
+- NAICS codes, set-asides, eligibility criteria
+- Important dates (posted, due dates)
+- Full-text search capabilities
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Organizations
+- Basic organization info (name, type, location)
+- Website and contact details
+- Linked to opportunities via foreign keys
+
+### Documents
+- File metadata (name, size, type)
+- Cloud storage paths and download URLs
+- Linked to specific opportunities
+
+## 🔐 Authentication
+
+The admin portal uses Supabase authentication with middleware protection:
+- All `/admin` routes require authentication
+- Users need `is_admin: true` in their user metadata
+- Automatic redirects to login page for unauthorized access
+
+## 📊 Bulk Operations
+
+### Import Data
+- CSV format with semicolon-separated array values
+- Automatic data type conversion
+- Error handling and validation
+
+### Export Data
+- Download all data as CSV
+- Preserves data types and relationships
+- Up to 1,000 records per export
+
+### Sample CSV Format
+```csv
+source,source_record_id,title,type,status,organization_name,naics_codes,states
+sam.gov,12345,Sample RFP,rfp,open,Department of Defense,541511;541512,CA;NY
+```
+
+## 🛠️ Development
+
+### File Structure
+```
+src/app/
+├── admin/
+│   ├── page.tsx           # Dashboard
+│   ├── opportunities/     # Opportunity management
+│   ├── organizations/     # Organization management
+│   ├── documents/         # Document management
+│   └── bulk/             # Bulk operations
+├── lib/
+│   ├── supabaseClient.ts  # Client-side Supabase
+│   └── supabaseAdmin.ts   # Server-side Supabase
+├── login/                 # Authentication
+└── middleware.ts          # Route protection
+```
+
+### Environment Variables
+```env
+NEXT_PUBLIC_SUPABASE_URL=your-supabase-url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+```
+
+## 🚀 Deployment
+
+1. Deploy to Vercel, Netlify, or your preferred platform
+2. Set environment variables in your deployment platform
+3. Ensure your Supabase project is configured for production
+
+## 📝 Usage Notes
+
+- **Data Entry**: Use the individual pages for detailed data entry
+- **Bulk Import**: Use CSV format for large data imports
+- **File Upload**: Document upload requires cloud storage integration
+- **Search**: Full-text search works across titles, descriptions, and organization names
+- **Filtering**: Use status filters and search to find specific records
+
+## 🔧 Customization
+
+The portal is built with:
+- **Next.js 15** with App Router
+- **TypeScript** for type safety
+- **Tailwind CSS** for styling
+- **Supabase** for database and authentication
+
+Modify the schema or add new features by updating the relevant components and database tables.
